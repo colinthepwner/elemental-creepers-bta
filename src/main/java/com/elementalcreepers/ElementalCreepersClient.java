@@ -1,6 +1,7 @@
 package com.elementalcreepers;
 
 import com.elementalcreepers.asset.ECAssetSidecar;
+import com.elementalcreepers.client.ECGuidebook;
 import com.elementalcreepers.client.render.ECEntityRenderers;
 import net.fabricmc.api.ClientModInitializer;
 import net.minecraft.client.sound.SoundRepository;
@@ -20,5 +21,7 @@ public class ElementalCreepersClient implements ClientModInitializer {
 		SoundRepository.namespaceAdded(ElementalCreepers.MOD_ID);
 
 		ECAssetSidecar.run();
+
+		ECGuidebook.registerMobPages();
 	}
 }

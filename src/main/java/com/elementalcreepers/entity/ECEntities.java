@@ -3,8 +3,8 @@ package com.elementalcreepers.entity;
 import com.elementalcreepers.ECConfig;
 import com.elementalcreepers.ElementalCreepers;
 import net.minecraft.core.data.registry.Registries;
-import net.minecraft.core.entity.Entity;
 import net.minecraft.core.entity.EntityDispatcher;
+import net.minecraft.core.entity.Mob;
 import net.minecraft.core.entity.SpawnListEntry;
 import net.minecraft.core.enums.MobCategory;
 import net.minecraft.core.entity.factories.EntityFactory;
@@ -22,12 +22,19 @@ public final class ECEntities {
 
 	public static final List<String> REGISTERED_IDS = new ArrayList<>();
 
+	public static final java.util.Map<Class<? extends Mob>, String> REGISTERED_CLASSES =
+		new java.util.LinkedHashMap<>();
+
 	public static String nameKeyFor(String name) {
 		return "guidebook.section.mob." + name + ".name";
 	}
 
-	private static <T extends Entity> void register(Class<T> entityClass, String name,
-	                                                EntityFactory<T> factory) {
+	public static String descKeyFor(String name) {
+		return "guidebook.section.mob." + name + ".desc";
+	}
+
+	private static <T extends Mob> void register(Class<T> entityClass, String name,
+	                                             EntityFactory<T> factory) {
 		String nameKey = nameKeyFor(name);
 		EntityDispatcher.getInstance().addMapping(
 			entityClass,
@@ -37,6 +44,7 @@ public final class ECEntities {
 			nameKey
 		);
 		REGISTERED_IDS.add(name);
+		REGISTERED_CLASSES.put(entityClass, name);
 	}
 
 	public static void initEntities() {

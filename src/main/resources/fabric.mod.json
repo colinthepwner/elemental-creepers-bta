@@ -23,6 +23,10 @@
     "client": ["com.elementalcreepers.ElementalCreepersClient"]
   },
 
+  "mixins": [
+    "elementalcreepers.mixins.json"
+  ],
+
   "depends": {
     "fabricloader": ">=${fabricloader}",
     "halplibe": ">=${halplibe}",

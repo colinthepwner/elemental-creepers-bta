@@ -48,17 +48,19 @@ public final class ECAudit {
 			return;
 		}
 		for (String id : ECEntities.REGISTERED_IDS) {
-			String key = ECEntities.nameKeyFor(id);
-			if (key.equals(i18n.translateKey(key))) {
-				unresolved.add(key);
+			for (String key : new String[] {ECEntities.nameKeyFor(id), ECEntities.descKeyFor(id)}) {
+				if (key.equals(i18n.translateKey(key))) {
+					unresolved.add(key);
+				}
 			}
 		}
 		if (unresolved.isEmpty()) {
 			ElementalCreepers.LOGGER.info("Elemental Creepers mob names: all {} resolved from {}",
-				ECEntities.REGISTERED_IDS.size(), LANG_DIR);
+				ECEntities.REGISTERED_IDS.size() * 2, LANG_DIR);
 		} else {
 			ElementalCreepers.LOGGER.warn(
-				"Audit problem: {} mob name(s) do not resolve and will display as their own key: {}",
+				"Audit problem: {} mob name/description key(s) do not resolve and will display as their "
+					+ "own key: {}",
 				unresolved.size(), String.join(", ", unresolved));
 		}
 	}
