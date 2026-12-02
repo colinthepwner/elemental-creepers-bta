@@ -33,26 +33,17 @@ repositories {
 dependencies {
     minecraft("::${libs.versions.bta.get()}")
 
-	// Required at compilation & runtime
-	// included in builds as a runtime dependency
 	implementation(libs.loader)
 	implementation(libs.halplibe)
 
-	// Ship HalpLibe inside the jar so the mod works on its own. Fabric treats a nested jar as one more
-	// candidate rather than an override: if the player already has HalpLibe, the loader picks whichever
-	// version is higher, so a newer one they installed themselves still wins and this copy is ignored.
-	// Not transitive -- the loader and Minecraft it asks for are the game's own and must not be nested.
 	include(libs.halplibe) { isTransitive = false }
 
-	// Only required at compilation
-	// provides documentation, can be removed if that isn't needed
 	compileOnly(libs.bundles.btaLwjgl)
 	compileOnly(libs.joml)
 	compileOnly(libs.joml.primitives)
 	compileOnly(libs.slf4jApi)
 
-	// Only required for development/launch at runtime, won't be part of any builds
-	localRuntime(libs.modMenu) // Optional, can be removed
+	localRuntime(libs.modMenu)
 	runtimeClasspath(libs.clientJar)
 	val lwjglVer = libs.versions.lwjgl.get()
 	localRuntime(platform("org.lwjgl:lwjgl-bom:${lwjglVer}"))
@@ -118,8 +109,7 @@ tasks {
 			"java" to libs.versions.java.get(),
 			"modmenu" to libs.versions.modMenu.get()
 		)
-		// This is needed for gradle to recognize changes
-		// made to expanded files
+
 		inputs.properties(resourceMap)
 
 		duplicatesStrategy = DuplicatesStrategy.INCLUDE
@@ -132,24 +122,13 @@ tasks {
 		})
 	}
 }
-/**
- * Fails the build if any file the asset sidecar is supposed to supply is sitting in the source tree.
- *
- * This is the other half of the sidecar, and it is driven by the same manifest so the two cannot
- * drift: every path on the right-hand side of `asset-sidecar.properties` is a file this repository
- * must NOT contain, because the sidecar's whole purpose is to read that file out of a copy the
- * player supplies instead.
- *
- * Wired into `check` rather than left as a thing to remember, so a stray copy of the original mod's
- * skins cannot reach a public repository or a released jar by being forgotten about. Skipped
- * silently when Python is unavailable -- the guard is a safety net, not a build dependency.
- */
+
 val verifyNoSidecarAssets by tasks.registering(Exec::class) {
 	group = "verification"
 	description = "Fails if art the asset sidecar should supply is present in the tree."
 	isIgnoreExitValue = false
 	commandLine("python", "tools/strip_sidecar_assets.py", "--check")
-	// A machine without Python still builds; it just does not get the check.
+
 	onlyIf {
 		try {
 			ProcessBuilder("python", "--version").start().waitFor() == 0
@@ -162,7 +141,6 @@ val verifyNoSidecarAssets by tasks.registering(Exec::class) {
 
 tasks.named("check") { dependsOn(verifyNoSidecarAssets) }
 
-// Removes all outdated manifest.json dependencies
 configurations.configureEach {
 	exclude(group = "org.lwjgl.lwjgl")
 	exclude(group = "net.java.jutils")
@@ -171,7 +149,7 @@ configurations.configureEach {
 	exclude(group = "net.minecraft", module = "launchwrapper")
 }
 
-fun resolveLwjglNatives(): String { // Sourced from https://www.lwjgl.org/
+fun resolveLwjglNatives(): String {
 	return Pair(
 		System.getProperty("os.name")!!,
 		System.getProperty("os.arch")!!
